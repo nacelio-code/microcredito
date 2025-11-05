@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Microcrédito e Poupança</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-4xl bg-white shadow-2xl rounded-xl p-6 md:p-10 border border-indigo-100">
+        <h1 class="text-3xl font-extrabold text-indigo-700 mb-2">Simulador de Planejamento Financeiro</h1>
+        <p class="text-gray-600 mb-8">Planeje seu microcrédito ou sua meta de poupança.</p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Simulador de Microcrédito -->
+            <div class="p-5 bg-indigo-50 rounded-lg border-2 border-indigo-200">
+                <h2 class="text-2xl font-bold text-indigo-600 mb-4">Simular Microcrédito</h2>
+                
+                <label for="valorCredito" class="block text-sm font-medium text-gray-700 mb-1">Valor do Crédito (R$):</label>
+                <input type="number" id="valorCredito" value="1000" class="w-full p-2 border border-indigo-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 mb-4" min="100">
+
+                <label for="taxaJuros" class="block text-sm font-medium text-gray-700 mb-1">Taxa de Juros Mensal (%):</label>
+                <input type="number" id="taxaJuros" value="2.5" step="0.1" class="w-full p-2 border border-indigo-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 mb-4" min="0">
+
+                <label for="prazoMeses" class="block text-sm font-medium text-gray-700 mb-1">Prazo (meses):</label>
+                <input type="number" id="prazoMeses" value="12" class="w-full p-2 border border-indigo-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 mb-6" min="1">
+                
+                <button onclick="calcularCredito()" class="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition duration-300 shadow-md">
+                    Calcular Empréstimo
+                </button>
+
+                <div id="resultadoCredito" class="mt-4 p-4 bg-indigo-100 rounded-lg text-indigo-800 hidden">
+                    <p class="font-bold">Total a Pagar: <span id="totalPagar" class="font-extrabold"></span></p>
+                    <p class="font-bold">Valor da Parcela: <span id="valorParcela" class="font-extrabold"></span></p>
+                </div>
+            </div>
+
+            <!-- Simulador de Poupança -->
+            <div class="p-5 bg-teal-50 rounded-lg border-2 border-teal-200">
+                <h2 class="text-2xl font-bold text-teal-600 mb-4">Simular Poupança/Metas</h2>
+                
+                <label for="metaValor" class="block text-sm font-medium text-gray-700 mb-1">Meta de Valor (R$):</label>
+                <input type="number" id="metaValor" value="5000" class="w-full p-2 border border-teal-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 mb-4" min="100">
+
+                <label for="poupancaMensal" class="block text-sm font-medium text-gray-700 mb-1">Economia Mensal (R$):</label>
+                <input type="number" id="poupancaMensal" value="200" class="w-full p-2 border border-teal-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 mb-4" min="10">
+
+                <label for="rendimentoAnual" class="block text-sm font-medium text-gray-700 mb-1">Rendimento Anual Estimado (%):</label>
+                <input type="number" id="rendimentoAnual" value="5" step="0.1" class="w-full p-2 border border-teal-300 rounded-lg focus:ring-teal-500 focus:border-teal-500 mb-6" min="0">
+                
+                <button onclick="calcularPoupanca()" class="w-full py-3 bg-teal-600 text-white font-bold rounded-xl hover:bg-teal-700 transition duration-300 shadow-md">
+                    Calcular Prazo
+                </button>
+
+                <div id="resultadoPoupanca" class="mt-4 p-4 bg-teal-100 rounded-lg text-teal-800 hidden">
+                    <p class="font-bold">Tempo Estimado para a Meta:</p>
+                    <p id="tempoMeta" class="font-extrabold text-xl"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function calcularCredito() {
+            const valorCredito = parseFloat(document.getElementById('valorCredito').value);
+            const taxaJuros = parseFloat(document.getElementById('taxaJuros').value) / 100; // Converte para decimal
+            const prazoMeses = parseInt(document.getElementById('prazoMeses').value);
+            const resultadoCredito = document.getElementById('resultadoCredito');
+
+            if (isNaN(valorCredito) || isNaN(taxaJuros) || isNaN(prazoMeses) || valorCredito <= 0 || prazoMeses <= 0) {
+                alert('Por favor, insira valores válidos para o crédito.');
+                return;
+            }
+
+            // Cálculo simplificado (Juros Simples sobre o valor total, depois dividido pelas parcelas)
+            // Em microcrédito, muitas vezes usa-se a Tabela Price ou SAC, mas simplificaremos para Juros Simples para a simulação
+            
+            const jurosTotal = valorCredito * taxaJuros * prazoMeses;
+            const montanteTotal = valorCredito + jurosTotal;
+            const valorParcela = montanteTotal / prazoMeses;
+
+            document.getElementById('totalPagar').textContent = formatarMoeda(montanteTotal);
+            document.getElementById('valorParcela').textContent = formatarMoeda(valorParcela);
+            resultadoCredito.classList.remove('hidden');
+        }
+
+        function calcularPoupanca() {
+            const metaValor = parseFloat(document.getElementById('metaValor').value);
+            const poupancaMensal = parseFloat(document.getElementById('poupancaMensal').value);
+            const rendimentoAnual = parseFloat(document.getElementById('rendimentoAnual').value) / 100; // Converte para decimal
+            const resultadoPoupanca = document.getElementById('resultadoPoupanca');
+
+            if (isNaN(metaValor) || isNaN(poupancaMensal) || isNaN(rendimentoAnual) || metaValor <= 0 || poupancaMensal <= 0) {
+                alert('Por favor, insira valores válidos para a poupança.');
+                return;
+            }
+
+            // Cálculo simplificado de Meses para atingir a meta (ignorando juros compostos complexos, focando em juros anuais distribuídos)
+            const rendimentoMensalEstimado = (1 + rendimentoAnual) ** (1/12) - 1;
+
+            let meses = 0;
+            let saldoAtual = 0;
+
+            while (saldoAtual < metaValor && meses < 1200) { // Limite de 100 anos para evitar loop infinito
+                saldoAtual += poupancaMensal;
+                saldoAtual *= (1 + rendimentoMensalEstimado); // Aplica rendimento
+                meses++;
+            }
+
+            let tempoString = '';
+            if (meses >= 1200) {
+                tempoString = 'Meta muito alta ou economia muito baixa (levaria mais de 100 anos).';
+            } else {
+                const anos = Math.floor(meses / 12);
+                const mesesRestantes = meses % 12;
+                
+                if (anos > 0) {
+                    tempoString += `${anos} ano(s)`;
+                }
+                if (mesesRestantes > 0) {
+                    if (anos > 0) tempoString += ' e ';
+                    tempoString += `${mesesRestantes} mes(es)`;
+                } else if (anos === 0 && meses === 0) {
+                     tempoString = 'Meta atingida imediatamente!';
+                }
+            }
+            
+            document.getElementById('tempoMeta').textContent = tempoString;
+            resultadoPoupanca.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
